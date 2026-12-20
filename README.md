@@ -31,6 +31,31 @@ export default defineNuxtConfig({
 
 The second step is required because Tailwind v4 only processes `@theme` blocks in CSS that goes through its pipeline (the root CSS importing `tailwindcss`). CSS registered by a layer's `nuxt.config.ts` bypasses that pipeline, so the palette must be imported from your root CSS. The `#layers/flexoki` alias is provided by this layer's `$meta.name`.
 
+### Using it as a package dependency
+
+Instead of extending the `github:` URL directly, you can pin the layer in `package.json` and extend it by package name:
+
+```json
+{
+  "devDependencies": {
+    "nuxt-layer-flexoki": "github:ryuhei373/nuxt-layer-flexoki#vX.Y.Z"
+  }
+}
+```
+
+```ts
+export default defineNuxtConfig({
+  extends: ['nuxt-layer-flexoki'],
+  modules: ['@nuxt/ui'],
+});
+```
+
+If you extend this layer from another layer (e.g. `app → your-layer → nuxt-layer-flexoki`), the package name is resolved from where the intermediate layer is located. When that layer is fetched into the app (for example via a `github:` extends, which places it under the app's `node_modules/.c12/`), resolution falls back to the app's `node_modules`, so the final app must also list `nuxt-layer-flexoki` in its dependencies.
+
+## Browser support
+
+This layer sets `vite.build.cssTarget` to `chrome123`, `edge123`, `firefox120` and `safari17.5`, the first versions that support `light-dark()`. Without it, Vite 8's CSS minifier (lightningcss) rewrites the `light-dark()` values in `nuxt-ui.css` into a fallback that only works below `body`, which breaks the `--ui-*` variables on `:root`. As a result, these versions are the minimum supported browsers.
+
 ## License
 
 MIT. Flexoki color scheme by [Steph Ango](https://stephango.com/) (MIT).

@@ -14,4 +14,13 @@ export default defineNuxtConfig({
     // 利用側のルート CSS で @import してもらう。プレーン CSS のみ登録する
     join(currentDir, './app/assets/css/nuxt-ui.css'),
   ],
+  vite: {
+    build: {
+      // nuxt-ui.css は :root で light-dark() を使う。既定のターゲットでは、Vite 8 の CSS の minify（lightningcss）が
+      // light-dark() を補助変数（--lightningcss-light / --lightningcss-dark）を使う形に変換する。
+      // 補助変数は Nuxt UI が color-scheme を宣言する body にしか定義されないため、:root の色の変数が無効な値になる。
+      // light-dark() を解釈できるブラウザを対象にして、変換させない
+      cssTarget: ['chrome123', 'edge123', 'firefox120', 'safari17.5'],
+    },
+  },
 });
